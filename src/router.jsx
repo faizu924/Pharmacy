@@ -17,18 +17,31 @@ export function sameRxId(a, b) {
 }
 
 export function RouterProvider({ children }) {
-  const [pathname, setPathname] = useState(() => normalizePath(window.location.pathname));
+  const getHashPathname = () => {
+    const hash = window.location.hash.replace(/^#/, "");
+    return normalizePath(hash || "/");
+  };
+
+  const [pathname, setPathname] = useState(() => {
+    const currentPath = getHashPathname();
+    return currentPath === "/" ? "/dashboard" : currentPath;
+  });
 
   useEffect(() => {
-    if (window.location.pathname === "/") {
-      window.history.replaceState(null, "", "/dashboard");
+    if (!window.location.hash || window.location.hash === "#/") {
+      window.history.replaceState(null, "", "#/dashboard");
       setPathname("/dashboard");
     }
-    const onPopState = () => {
-      setPathname(normalizePath(window.location.pathname));
+    const onRouteChange = () => {
+      const nextPath = getHashPathname();
+      setPathname(nextPath === "/" ? "/dashboard" : nextPath);
     };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+    window.addEventListener("hashchange", onRouteChange);
+    window.addEventListener("popstate", onRouteChange);
+    return () => {
+      window.removeEventListener("hashchange", onRouteChange);
+      window.removeEventListener("popstate", onRouteChange);
+    };
   }, []);
 
   const navigate = useCallback((to, options = {}) => {
@@ -37,14 +50,14 @@ export function RouterProvider({ children }) {
       return;
     }
     const nextPath = normalizePath(to);
-    if (nextPath === normalizePath(window.location.pathname)) {
+    if (nextPath === normalizePath(getHashPathname())) {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     if (options.replace) {
-      window.history.replaceState(null, "", nextPath);
+      window.history.replaceState(null, "", `#${nextPath}`);
     } else {
-      window.history.pushState(null, "", nextPath);
+      window.history.pushState(null, "", `#${nextPath}`);
     }
     setPathname(nextPath);
     window.scrollTo({ top: 0, behavior: "smooth" });
