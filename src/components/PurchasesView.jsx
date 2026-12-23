@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Activity, ArrowLeft, Calendar, Pencil, Plus, Search, ShoppingBag, Trash2 } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, Calendar, Pencil, Plus, Search, ShoppingBag, Trash2, X } from "lucide-react";
 import OpInventoryHub from "./OpInventoryHub";
 import IpPharmacyHub from "./IpPharmacyHub";
 import { IpPurchaseOrderView } from "./inventory/IpModules";
@@ -98,8 +98,54 @@ export default function PurchasesView({
   // Quick Receive Stock form (left card on /purchases)
   const [quickForm, setQuickForm] = useState(EMPTY_QUICK_FORM);
   const [editingId, setEditingId] = useState(null);
+  const [showDistributorsModal, setShowDistributorsModal] = useState(false);
+  const [distributorSearch, setDistributorSearch] = useState("");
+  const [selectedDistributor, setSelectedDistributor] = useState(null);
   const datePickerRef = useRef(null);
   const expiryPickerRef = useRef(null);
+
+  const distributorsList = useMemo(() => {
+    const map = new Map();
+    purchases.forEach((p) => {
+      const rawName = String(p.supplier || "").trim();
+      if (!rawName) return;
+      const key = rawName.toLowerCase();
+      const supInfo = SUPPLIERS[rawName] || Object.entries(SUPPLIERS).find(([k]) => k.toLowerCase() === key)?.[1] || {};
+      const qty = Number(p.qty || 0);
+      const amount = p.total != null ? Number(p.total) : qty * Number(p.unitPrice || 0);
+
+      if (!map.has(key)) {
+        map.set(key, {
+          name: rawName,
+          id: p.supplierId || supInfo.gstin || "—",
+          phone: supInfo.phone || "—",
+          totalOrders: 0,
+          totalQty: 0,
+          totalAmount: 0,
+          lastDate: p.date || "—",
+          orders: []
+        });
+      }
+      const entry = map.get(key);
+      entry.totalOrders += 1;
+      entry.totalQty += qty;
+      entry.totalAmount += amount;
+      entry.orders.push(p);
+      if (p.date) entry.lastDate = p.date;
+    });
+    return Array.from(map.values());
+  }, [purchases]);
+
+  const filteredDistributors = useMemo(() => {
+    const q = distributorSearch.trim().toLowerCase();
+    if (!q) return distributorsList;
+    return distributorsList.filter(
+      (d) =>
+        d.name.toLowerCase().includes(q) ||
+        String(d.id).toLowerCase().includes(q) ||
+        String(d.phone).toLowerCase().includes(q)
+    );
+  }, [distributorsList, distributorSearch]);
 
   const totalQty = useMemo(
     () => purchases.reduce((sum, p) => sum + Number(p.qty || 0), 0),
@@ -965,13 +1011,26 @@ function formatTime12h(d = new Date()) {
       <div className="po-recent-col">
         <section className="panel glossy-card po-recent-card">
           <div className="po-recent-head">
-            <span className="po-bag-icon">
-              <ShoppingBag size={18} />
-            </span>
-            <div>
-              <h3>Recent Purchase Order</h3>
-              <p className="muted">Manage suppliers and incoming stocks</p>
+            <div className="po-recent-head-left">
+              <span className="po-bag-icon">
+                <ShoppingBag size={18} />
+              </span>
+              <div>
+                <h3>Recent Purchase Order</h3>
+                <p className="muted">Manage suppliers and incoming stocks</p>
+              </div>
             </div>
+            <button
+              type="button"
+              className="po-view-all-btn"
+              onClick={() => {
+                setSelectedDistributor(null);
+                setDistributorSearch("");
+                setShowDistributorsModal(true);
+              }}
+            >
+              View All <ArrowRight size={13} />
+            </button>
           </div>
 
           <div className="table-wrap">
@@ -1069,6 +1128,161 @@ function formatTime12h(d = new Date()) {
           </div>
         </div>
       </div>
+
+      {showDistributorsModal && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(e) => e.target === e.currentTarget && setShowDistributorsModal(false)}
+        >
+          <div className="modal po-dist-modal">
+            <div className="modal-head">
+              <div className="po-dist-modal-title">
+                {selectedDistributor ? (
+                  <>
+                    <button
+                      type="button"
+                      className="po-dist-back-btn"
+                      onClick={() => setSelectedDistributor(null)}
+                    >
+                      <ArrowLeft size={14} /> Back
+                    </button>
+                    <h3>{selectedDistributor.name}</h3>
+                  </>
+                ) : (
+                  <>
+                    <h3>All Distributors</h3>
+                    <span className="po-dist-count-badge">{distributorsList.length}</span>
+                  </>
+                )}
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setShowDistributorsModal(false)}
+                aria-label="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="modal-body">
+              {selectedDistributor ? (
+                <>
+                  <div className="po-dist-summary-bar">
+                    <div>
+                      <small>Distributor ID</small>
+                      <strong>{selectedDistributor.id}</strong>
+                    </div>
+                    <div>
+                      <small>Contact</small>
+                      <strong>{selectedDistributor.phone}</strong>
+                    </div>
+                    <div>
+                      <small>Total Orders</small>
+                      <strong>{selectedDistributor.totalOrders}</strong>
+                    </div>
+                    <div>
+                      <small>Total Qty</small>
+                      <strong>{selectedDistributor.totalQty.toLocaleString("en-IN")}</strong>
+                    </div>
+                    <div>
+                      <small>Total Amount</small>
+                      <strong>{money(selectedDistributor.totalAmount)}</strong>
+                    </div>
+                  </div>
+
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Medicine</th>
+                          <th>Batch</th>
+                          <th>Qty</th>
+                          <th>Unit Price</th>
+                          <th>Date &amp; Time</th>
+                          <th>Expiry</th>
+                          <th>Total Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedDistributor.orders.map((o) => {
+                          const amt = o.total != null ? Number(o.total) : Number(o.qty || 0) * Number(o.unitPrice || 0);
+                          return (
+                            <tr key={o.id}>
+                              <td><b>{o.medicine}</b></td>
+                              <td>{o.batch || "—"}</td>
+                              <td>{o.qty}</td>
+                              <td>{o.unitPrice != null ? money(o.unitPrice) : "—"}</td>
+                              <td>{o.date} · {o.time || "10:00 AM"}</td>
+                              <td>{o.expiry || "—"}</td>
+                              <td><b>{money(amt)}</b></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="po-dist-search-wrap">
+                    <Search size={14} />
+                    <input
+                      type="text"
+                      placeholder="Search distributors by name, ID, or phone..."
+                      value={distributorSearch}
+                      onChange={(e) => setDistributorSearch(e.target.value)}
+                    />
+                  </div>
+
+                  {filteredDistributors.length === 0 ? (
+                    <div className="empty">No distributors found.</div>
+                  ) : (
+                    <div className="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Distributor</th>
+                            <th>ID</th>
+                            <th>Contact</th>
+                            <th>Orders</th>
+                            <th>Total Qty</th>
+                            <th>Total Amount</th>
+                            <th>Last Purchase</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredDistributors.map((d) => (
+                            <tr key={d.name}>
+                              <td><b>{d.name}</b></td>
+                              <td>{d.id}</td>
+                              <td>{d.phone}</td>
+                              <td>{d.totalOrders}</td>
+                              <td>{d.totalQty.toLocaleString("en-IN")}</td>
+                              <td>{money(d.totalAmount)}</td>
+                              <td>{d.lastDate}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="view-btn"
+                                  onClick={() => setSelectedDistributor(d)}
+                                >
+                                  View Details
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

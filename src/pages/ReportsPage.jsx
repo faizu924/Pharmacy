@@ -7,6 +7,7 @@ export default function ReportsPage() {
     medicines,
     expiring,
     bills,
+    purchases,
     sales,
     period,
     setPeriod,
@@ -26,6 +27,7 @@ export default function ReportsPage() {
         medicines={medicines}
         expiring={expiring}
         bills={bills}
+        purchases={purchases}
         sales={sales}
         period={period}
         setPeriod={setPeriod}

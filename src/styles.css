@@ -6322,3 +6322,333 @@ tbody tr:hover {
     margin-top: 14px !important;
   }
 }
+
+/* =========================================================
+   Compact Date Range Filter & Reports / Purchases Updates
+   ========================================================= */
+.compact-date-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.cdf-chevron-btn {
+  width: 27px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  color: #334155;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.cdf-chevron-btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.cdf-chevron-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cdf-dropdown {
+  position: relative;
+}
+
+.cdf-trigger {
+  width: 104px;
+  height: 30px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.cdf-trigger:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.cdf-trigger-label {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.cdf-caret {
+  color: #64748b;
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.cdf-caret.open {
+  transform: rotate(180deg);
+}
+
+.cdf-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 120px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  padding: 4px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cdf-option {
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.cdf-option:hover {
+  background: #f1f5f9;
+}
+
+.cdf-option.active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.med-report-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.med-threshold-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.med-threshold-control input {
+  width: 52px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: center;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.med-inspect-expiry-btn {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.med-inspect-expiry-btn:hover {
+  background: #fee2e2;
+}
+
+.mini-kpi-icon.soft-blue {
+  background: rgba(130, 185, 237, 0.22);
+  color: #2563eb;
+}
+
+.mini-kpi-icon.soft-mint {
+  background: rgba(121, 205, 180, 0.22);
+  color: #0f766e;
+}
+
+.compact-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  margin-top: 6px;
+  border-top: 1px solid #edf0f2;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.compact-pagination-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.po-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.po-recent-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.po-view-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.po-view-all-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.po-dist-modal {
+  width: min(920px, 100%);
+}
+
+.po-dist-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.po-dist-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(130, 185, 237, 0.22);
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.po-dist-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+
+.po-dist-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  margin-bottom: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+.po-dist-search-wrap input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.po-dist-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.po-dist-summary-bar small {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.po-dist-summary-bar strong {
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.reports-left,
+.reports-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.med-line-chart {
+  height: 230px;
+}
+
+.med-bar-chart {
+  height: 175px;
+}

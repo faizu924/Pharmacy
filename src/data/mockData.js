@@ -516,12 +516,18 @@ export const initialPurchases = [
   }
 ];
 
+const todayLabel = new Date().toLocaleDateString("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric"
+});
+
 export const initialBills = [
-  { id: "INV-1001", patient: "Rameshkumar", uhid: "12345-1", date: "20 May 2025", time: "10:30 Am", total: 450, status: "Paid", items: [{ name: "Paracetamol 650mg", qty: 10, price: 12.5, discount: 0 }] },
-  { id: "INV-1002", patient: "Sita Lakshmi", uhid: "12346-2", date: "20 May 2025", time: "10:15 Am", total: 320, status: "Paid", items: [] },
-  { id: "INV-1003", patient: "Arun", uhid: "12347-3", date: "20 May 2025", time: "09:45 Am", total: 780, status: "Paid", items: [] },
-  { id: "INV-1004", patient: "Alex", uhid: "12348-4", date: "20 May 2025", time: "09:20 Am", total: 215, status: "Pending", items: [] },
-  { id: "INV-1005", patient: "Meena devi", uhid: "12349-5", date: "20 May 2025", time: "09:10 Am", total: 670, status: "Paid", items: [] }
+  { id: "INV-1001", patient: "Rameshkumar", uhid: "12345-1", date: todayLabel, time: "10:30 AM", total: 450, status: "Paid", items: [{ name: "Paracetamol 650mg", qty: 10, price: 12.5, discount: 0 }] },
+  { id: "INV-1002", patient: "Sita Lakshmi", uhid: "12346-2", date: todayLabel, time: "10:15 AM", total: 320, status: "Paid", items: [] },
+  { id: "INV-1003", patient: "Arun", uhid: "12347-3", date: todayLabel, time: "09:45 AM", total: 780, status: "Paid", items: [] },
+  { id: "INV-1004", patient: "Alex", uhid: "12348-4", date: todayLabel, time: "09:20 AM", total: 215, status: "Pending", items: [] },
+  { id: "INV-1005", patient: "Meena devi", uhid: "12349-5", date: todayLabel, time: "09:10 AM", total: 670, status: "Paid", items: [] }
 ];
 
 export const salesChartData = [
