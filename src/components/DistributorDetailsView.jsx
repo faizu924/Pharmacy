@@ -510,8 +510,46 @@ export default function DistributorDetailsView({ distributor, onBackToList }) {
                 onChange={(e) => setHistorySearch(e.target.value)}
               />
             </div>
-            <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} aria-label="From date" />
-            <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} aria-label="To date" />
+            <div className="dist-date-field">
+              <label htmlFor="dist-from-date">From</label>
+              <input
+                id="dist-from-date"
+                type="date"
+                value={fromDate}
+                onChange={(e) => {
+                  const nextFrom = e.target.value;
+                  setFromDate(nextFrom);
+                  if (nextFrom) {
+                    const d = new Date(`${nextFrom}T00:00:00`);
+                    d.setDate(d.getDate() + 1);
+                    const nextDay = d.toISOString().slice(0, 10);
+                    if (!toDate || toDate <= nextFrom) {
+                      setToDate(nextDay);
+                    }
+                  }
+                }}
+                aria-label="From date"
+              />
+            </div>
+            <div className="dist-date-field">
+              <label htmlFor="dist-to-date">To</label>
+              <input
+                id="dist-to-date"
+                type="date"
+                value={toDate}
+                min={
+                  fromDate
+                    ? (() => {
+                        const d = new Date(`${fromDate}T00:00:00`);
+                        d.setDate(d.getDate() + 1);
+                        return d.toISOString().slice(0, 10);
+                      })()
+                    : undefined
+                }
+                onChange={(e) => setToDate(e.target.value)}
+                aria-label="To date"
+              />
+            </div>
             <select value={deliveryFilter} onChange={(e) => setDeliveryFilter(e.target.value)} aria-label="Delivery status">
               <option value="All">All Delivery</option>
               <option value="Delivered">Delivered</option>

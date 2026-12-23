@@ -6868,3 +6868,16 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.dist-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dist-date-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  padding-left: 2px;
+}
