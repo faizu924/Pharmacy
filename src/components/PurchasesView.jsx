@@ -4,6 +4,7 @@ import OpInventoryHub from "./OpInventoryHub";
 import IpPharmacyHub from "./IpPharmacyHub";
 import { IpPurchaseOrderView } from "./inventory/IpModules";
 import PosView from "./PosView";
+import DistributorDetailsView from "./DistributorDetailsView";
 import { money } from "../data/mockData";
 
 const SUPPLIERS = {
@@ -1134,7 +1135,7 @@ function formatTime12h(d = new Date()) {
           className="modal-backdrop"
           onMouseDown={(e) => e.target === e.currentTarget && setShowDistributorsModal(false)}
         >
-          <div className="modal po-dist-modal">
+          <div className={`modal po-dist-modal ${selectedDistributor ? "po-dist-modal-wide" : ""}`}>
             <div className="modal-head">
               <div className="po-dist-modal-title">
                 {selectedDistributor ? (
@@ -1144,7 +1145,7 @@ function formatTime12h(d = new Date()) {
                       className="po-dist-back-btn"
                       onClick={() => setSelectedDistributor(null)}
                     >
-                      <ArrowLeft size={14} /> Back
+                      <ArrowLeft size={14} /> All Distributors
                     </button>
                     <h3>{selectedDistributor.name}</h3>
                   </>
@@ -1167,62 +1168,10 @@ function formatTime12h(d = new Date()) {
 
             <div className="modal-body">
               {selectedDistributor ? (
-                <>
-                  <div className="po-dist-summary-bar">
-                    <div>
-                      <small>Distributor ID</small>
-                      <strong>{selectedDistributor.id}</strong>
-                    </div>
-                    <div>
-                      <small>Contact</small>
-                      <strong>{selectedDistributor.phone}</strong>
-                    </div>
-                    <div>
-                      <small>Total Orders</small>
-                      <strong>{selectedDistributor.totalOrders}</strong>
-                    </div>
-                    <div>
-                      <small>Total Qty</small>
-                      <strong>{selectedDistributor.totalQty.toLocaleString("en-IN")}</strong>
-                    </div>
-                    <div>
-                      <small>Total Amount</small>
-                      <strong>{money(selectedDistributor.totalAmount)}</strong>
-                    </div>
-                  </div>
-
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Medicine</th>
-                          <th>Batch</th>
-                          <th>Qty</th>
-                          <th>Unit Price</th>
-                          <th>Date &amp; Time</th>
-                          <th>Expiry</th>
-                          <th>Total Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {selectedDistributor.orders.map((o) => {
-                          const amt = o.total != null ? Number(o.total) : Number(o.qty || 0) * Number(o.unitPrice || 0);
-                          return (
-                            <tr key={o.id}>
-                              <td><b>{o.medicine}</b></td>
-                              <td>{o.batch || "—"}</td>
-                              <td>{o.qty}</td>
-                              <td>{o.unitPrice != null ? money(o.unitPrice) : "—"}</td>
-                              <td>{o.date} · {o.time || "10:00 AM"}</td>
-                              <td>{o.expiry || "—"}</td>
-                              <td><b>{money(amt)}</b></td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
+                <DistributorDetailsView
+                  distributor={selectedDistributor}
+                  onBackToList={() => setSelectedDistributor(null)}
+                />
               ) : (
                 <>
                   <div className="po-dist-search-wrap">
