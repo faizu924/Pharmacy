@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Activity, ArrowLeft, ArrowRight, Calendar, Pencil, Plus, Search, ShoppingBag, Trash2, X } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, Calendar, History, Pencil, Plus, Search, ShoppingBag, Trash2, X } from "lucide-react";
 import OpInventoryHub from "./OpInventoryHub";
 import IpPharmacyHub from "./IpPharmacyHub";
 import { IpPurchaseOrderView } from "./inventory/IpModules";
@@ -862,153 +862,18 @@ function formatTime12h(d = new Date()) {
     );
   }
 
+  const openDistributorHistory = (supplierName) => {
+    const key = String(supplierName || "").trim().toLowerCase();
+    const match = distributorsList.find((d) => d.name.toLowerCase() === key);
+    if (match) {
+      setSelectedDistributor(match);
+      setShowDistributorsModal(true);
+    }
+  };
+
   return (
-    <div className="purchases-split">
-      {/* Left: New Purchase Order Form Card */}
-      <section className="panel glossy-card po-quick-card">
-        <div className="po-quick-head">
-          <h3>{editingId ? "Edit Purchase Order" : "New Purchase Order"}</h3>
-        </div>
-
-        <form className="po-mini-form" onSubmit={handleQuickSubmit}>
-          <label>
-            <span>Supplier</span>
-            <input
-              list="po-supplier-options"
-              className="po-soft-input"
-              value={quickForm.supplier}
-              onChange={(e) => setQuickForm((f) => ({ ...f, supplier: e.target.value }))}
-              placeholder="Medicine distributor"
-            />
-          </label>
-          <datalist id="po-supplier-options">
-            {Object.keys(SUPPLIERS).map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
-
-          <label>
-            <span>Medicine</span>
-            <input
-              list="po-quick-med-options"
-              className="po-soft-input"
-              value={quickForm.medicine}
-              onChange={(e) => handleQuickMedicineChange(e.target.value)}
-              placeholder="Medicine Name"
-            />
-          </label>
-          <datalist id="po-quick-med-options">
-            {medicines.map((m) => (
-              <option key={m.id} value={m.name} />
-            ))}
-          </datalist>
-
-          <div className="po-mini-row2">
-            <label>
-              <span>Batch</span>
-              <input
-                className="po-soft-input"
-                value={quickForm.batch}
-                onChange={(e) => setQuickForm((f) => ({ ...f, batch: e.target.value }))}
-                placeholder="Batch Number"
-              />
-            </label>
-            <label>
-              <span>Quantity</span>
-              <input
-                type="number"
-                min="1"
-                className="po-soft-input"
-                value={quickForm.qty}
-                onChange={(e) => setQuickForm((f) => ({ ...f, qty: e.target.value }))}
-                placeholder="Enter Quantity"
-              />
-            </label>
-          </div>
-
-          <div className="po-mini-row2">
-            <label>
-              <span>Unit Price (₹)</span>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                className="po-soft-input"
-                value={quickForm.unitPrice}
-                onChange={(e) => setQuickForm((f) => ({ ...f, unitPrice: e.target.value }))}
-                placeholder="Enter Price"
-              />
-            </label>
-            <label>
-              <span>Expiry</span>
-              <div className="po-soft-icon-wrap">
-                <input
-                  className="po-soft-input"
-                  value={quickForm.expiry}
-                  onChange={(e) => setQuickForm((f) => ({ ...f, expiry: e.target.value }))}
-                  placeholder="06/05/2027"
-                />
-                <input
-                  ref={expiryPickerRef}
-                  type="date"
-                  className="po-hidden-picker"
-                  onChange={(e) => handleExpiryPick(e.target.value)}
-                  tabIndex={-1}
-                />
-                <button
-                  type="button"
-                  className="po-picker-trigger"
-                  title="Pick expiry date"
-                  onClick={() => expiryPickerRef.current?.showPicker?.() || expiryPickerRef.current?.focus()}
-                >
-                  <Calendar size={14} />
-                </button>
-              </div>
-            </label>
-          </div>
-
-          <label>
-            <span>Date and Time</span>
-            <div className="po-soft-icon-wrap">
-              <input
-                className="po-soft-input"
-                value={quickForm.dateTime}
-                onChange={(e) => setQuickForm((f) => ({ ...f, dateTime: e.target.value }))}
-                placeholder="06/05/2026  10:00 AM"
-              />
-              <input
-                ref={datePickerRef}
-                type="datetime-local"
-                className="po-hidden-picker"
-                onChange={(e) => handleDateTimePick(e.target.value)}
-                tabIndex={-1}
-              />
-              <button
-                type="button"
-                className="po-picker-trigger"
-                title="Pick date and time"
-                onClick={() => datePickerRef.current?.showPicker?.() || datePickerRef.current?.focus()}
-              >
-                <Calendar size={15} />
-              </button>
-            </div>
-          </label>
-
-          <div className="po-quick-submit-row">
-            <button type="submit" className="btn green-solid receive-stock-btn">
-              <Activity size={16} />
-              <span>{editingId ? "Update Stock Order" : "Receive Stock"}</span>
-            </button>
-            {editingId && (
-              <button type="button" className="btn light" onClick={cancelEdit}>
-                Cancel
-              </button>
-            )}
-          </div>
-        </form>
-      </section>
-
-      {/* Right: Recent Purchase Order Card + Footer */}
+    <div className="purchases-full">
+      {/* Recent Purchase Order Card + Footer */}
       <div className="po-recent-col">
         <section className="panel glossy-card po-recent-card">
           <div className="po-recent-head">
@@ -1021,17 +886,6 @@ function formatTime12h(d = new Date()) {
                 <p className="muted">Manage suppliers and incoming stocks</p>
               </div>
             </div>
-            <button
-              type="button"
-              className="po-view-all-btn"
-              onClick={() => {
-                setSelectedDistributor(null);
-                setDistributorSearch("");
-                setShowDistributorsModal(true);
-              }}
-            >
-              View All <ArrowRight size={13} />
-            </button>
           </div>
 
           <div className="table-wrap">
@@ -1099,6 +953,14 @@ function formatTime12h(d = new Date()) {
                             }}
                           >
                             <Trash2 size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            className="po-history-btn"
+                            title="Order History"
+                            onClick={() => openDistributorHistory(p.supplier)}
+                          >
+                            <History size={13} /> Order History
                           </button>
                         </div>
                       </td>
