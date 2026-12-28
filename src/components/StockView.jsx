@@ -1,10 +1,53 @@
 import React, { useMemo, useState } from "react";
-import { Download, Plus, Printer, RefreshCw, Search } from "lucide-react";
+import { ArrowRight, Download, Plus, Printer, RefreshCw, Search, X } from "lucide-react";
 import { daysLeft, formatDate } from "../data/mockData";
 
-export default function StockView({ medicines, updateStock, openModal, notify }) {
+export default function StockView({ medicines, purchases = [], updateStock, openModal, notify }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All Categories");
+  const [showDistributorStock, setShowDistributorStock] = useState(false);
+  const [distQuery, setDistQuery] = useState("");
+
+  const distributorStockList = useMemo(() => {
+    const map = new Map();
+    purchases.forEach((p) => {
+      const distName = String(p.supplier || "Unknown Distributor").trim();
+      const key = distName.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          name: distName,
+          totalQty: 0,
+          items: []
+        });
+      }
+      const entry = map.get(key);
+      const qty = Number(p.qty || 0);
+      entry.totalQty += qty;
+      entry.items.push({
+        id: p.id,
+        medicine: p.medicine || "Medicine",
+        batch: p.batch || "—",
+        qty,
+        date: p.date || "—",
+        expiry: p.expiry || "—"
+      });
+    });
+    return Array.from(map.values());
+  }, [purchases]);
+
+  const filteredDistributors = useMemo(() => {
+    const q = distQuery.trim().toLowerCase();
+    if (!q) return distributorStockList;
+    return distributorStockList.filter(
+      (d) =>
+        d.name.toLowerCase().includes(q) ||
+        d.items.some(
+          (it) =>
+            it.medicine.toLowerCase().includes(q) ||
+            String(it.batch).toLowerCase().includes(q)
+        )
+    );
+  }, [distributorStockList, distQuery]);
 
   const filtered = useMemo(
     () =>
@@ -51,19 +94,31 @@ export default function StockView({ medicines, updateStock, openModal, notify })
           <h1>Stock Management</h1>
           <span className="sub-inline-block">Stock in , Stock out adjust all in one view</span>
         </div>
-        <div className="subpage-actions">
-          <button type="button" className="btn" onClick={handleDownload}>
-            <Download size={15} /> Download
-          </button>
-          <button type="button" className="btn" onClick={() => window.print()}>
-            <Printer size={15} /> Print
-          </button>
+        <div className="stock-head-right">
+          <div className="subpage-actions">
+            <button type="button" className="btn" onClick={handleDownload}>
+              <Download size={15} /> Download
+            </button>
+            <button type="button" className="btn" onClick={() => window.print()}>
+              <Printer size={15} /> Print
+            </button>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => openModal("adjust", filtered[0] || medicines[0])}
+            >
+              <Plus size={15} /> Add Stock
+            </button>
+          </div>
           <button
             type="button"
-            className="btn primary"
-            onClick={() => openModal("adjust", filtered[0] || medicines[0])}
+            className="po-view-all-btn stock-view-all-btn"
+            onClick={() => {
+              setDistQuery("");
+              setShowDistributorStock(true);
+            }}
           >
-            <Plus size={15} /> Add Stock
+            View All <ArrowRight size={13} />
           </button>
         </div>
       </div>
@@ -139,6 +194,82 @@ export default function StockView({ medicines, updateStock, openModal, notify })
           </section>
         ))}
       </div>
+
+      {showDistributorStock && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(e) => e.target === e.currentTarget && setShowDistributorStock(false)}
+        >
+          <div className="modal po-dist-modal">
+            <div className="modal-head">
+              <div className="po-dist-modal-title">
+                <h3>Distributor Stock Supply</h3>
+                <span className="po-dist-count-badge">{distributorStockList.length}</span>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setShowDistributorStock(false)}
+                aria-label="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="po-dist-search-wrap">
+                <Search size={14} />
+                <input
+                  type="text"
+                  placeholder="Search distributor, medicine, or batch..."
+                  value={distQuery}
+                  onChange={(e) => setDistQuery(e.target.value)}
+                />
+              </div>
+
+              {filteredDistributors.length === 0 ? (
+                <div className="empty">No distributor stock records found.</div>
+              ) : (
+                <div className="stock-dist-list">
+                  {filteredDistributors.map((d) => (
+                    <div className="stock-dist-card" key={d.name}>
+                      <div className="stock-dist-card-head">
+                        <strong>{d.name}</strong>
+                        <span className="stock-dist-total">
+                          Total Stock Given: <b>{d.totalQty.toLocaleString("en-IN")}</b>
+                        </span>
+                      </div>
+                      <div className="table-wrap">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Medicine</th>
+                              <th>Batch</th>
+                              <th>Stock Given</th>
+                              <th>Date</th>
+                              <th>Expiry</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {d.items.map((it) => (
+                              <tr key={it.id}>
+                                <td><b>{it.medicine}</b></td>
+                                <td>{it.batch}</td>
+                                <td>{it.qty.toLocaleString("en-IN")}</td>
+                                <td>{it.date}</td>
+                                <td>{it.expiry}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
