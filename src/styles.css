@@ -6881,3 +6881,48 @@ tbody tr:hover {
   color: #64748b;
   padding-left: 2px;
 }
+
+.stock-head-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  gap: 8px;
+}
+
+.stock-view-all-btn {
+  height: 28px;
+  font-size: 12px;
+  align-self: flex-end;
+  margin-left: auto;
+}
+
+.stock-dist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stock-dist-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.stock-dist-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.stock-dist-total {
+  font-size: 12px;
+  color: #475569;
+}
+
+.stock-dist-total b {
+  color: #0f172a;
+}
