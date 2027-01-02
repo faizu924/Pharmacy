@@ -17,7 +17,12 @@ export const NAV_ITEMS = [
 ];
 
 export function BloomLogo() {
-  return <img src={bloomLifeLogo} alt="BloomLife Hospital" className="brand-logo-img" />;
+  return (
+    <div className="brand-stack">
+      <img src={bloomLifeLogo} alt="BloomLife Hospital" className="brand-logo-img" />
+      <span className="brand-subtext">Pharmacy Dashboard</span>
+    </div>
+  );
 }
 
 export default function HeaderNav({ lowStockCount, onNotify, onOpenSettings }) {

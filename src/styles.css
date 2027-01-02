@@ -6906,3 +6906,133 @@ tbody tr:hover {
 .po-history-btn:hover {
   background: rgba(130, 185, 237, 0.28);
 }
+
+.brand-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.brand-subtext {
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   Cross-OS (Android, iOS, Tablet, Mobile) Responsive Support
+   ========================================================= */
+html,
+body {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+@supports (padding: max(0px)) {
+  .topbar {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+}
+
+@media (max-width: 1024px) {
+  .topbar {
+    gap: 8px;
+  }
+
+  .topnav {
+    gap: 4px;
+  }
+
+  .topnav button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 45;
+  }
+
+  .topbar.topbar-hidden {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-menu {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .topnav {
+    display: none;
+  }
+
+  .topnav.open {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 62px;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid #eef2f6;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 0 0 16px 16px;
+    padding: 14px 16px 18px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12);
+    z-index: 60;
+    gap: 4px;
+  }
+
+  .topnav.open button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    box-shadow: none;
+  }
+
+  .topnav.open button svg {
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .topnav.open button.active {
+    background: #ecfeff;
+    color: #0e7490;
+    font-weight: 600;
+  }
+
+  .topnav.open button.active svg {
+    color: #0e7490;
+  }
+
+  .floating-nav,
+  .floating-nav.visible,
+  .floating-nav.hidden {
+    display: none !important;
+  }
+}
